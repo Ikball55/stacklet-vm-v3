@@ -22,7 +22,9 @@ without ever) interacting with a contract.
 
 Claiming an airdrop is a separate, deliberate step you take yourself on the
 project's **official** contract/site. This tool only tells you whether you
-*can* and hands you the proof you'd need.
+*can* and hands you the proof you'd need. Run `node main.ts claim` for a
+checklist of how to claim safely (and what a drainer looks like). This tool
+never opens a browser and never points you at any particular site.
 
 ## Requirements
 
@@ -36,6 +38,7 @@ node main.ts check <snapshot.json> <address>   # eligible? amount? verifies proo
 node main.ts proof <snapshot.json> <address>   # print claim + Merkle proof (JSON)
 node main.ts root  <snapshot.json>             # print the Merkle root
 node main.ts stats <snapshot.json>             # claims count + total amount
+node main.ts claim                             # how to claim safely (never claims for you)
 ```
 
 `check` exits `0` if eligible, `1` if not, `2` on bad input.
@@ -71,7 +74,7 @@ node --test test.ts
 
 | File           | Purpose                                                        |
 | -------------- | -------------------------------------------------------------- |
-| `main.ts`      | CLI front end (`check` / `proof` / `root` / `stats`)           |
+| `main.ts`      | CLI front end (`check` / `proof` / `root` / `stats` / `claim`) |
 | `merkle.ts`    | Dependency-free Keccak-256 + Merkle tree build / prove / verify |
 | `test.ts`      | Unit tests (known Keccak vectors + proof round-trips)          |
 | `examples/`    | A sample snapshot to play with                                 |

@@ -76,17 +76,49 @@ function usage(exitCode: number): never {
     "  node main.ts proof <snapshot.json> <address>   print claim + Merkle proof as JSON",
     "  node main.ts root  <snapshot.json>             print the Merkle root",
     "  node main.ts stats <snapshot.json>             claims count and total amount",
+    "  node main.ts claim                             how to claim safely (this tool never claims)",
   ].join("\n");
   (exitCode === 0 ? console.log : console.error)(msg);
   process.exit(exitCode);
 }
 
+/** Claiming guidance for `claim`. Deliberately no links and no URLs: the tool
+ *  never opens a browser or points you at any particular site. */
+function claimHelp(): void {
+  console.log(
+    [
+      "airdrop-check never claims for you — by design.",
+      "",
+      "Claiming means interacting with a contract, so do it deliberately, yourself:",
+      "",
+      "  1. Find the project's official site/contract through channels you already",
+      "     trust (their verified website, verified accounts, or the deployer's own",
+      "     announcements) — never from a DM, an ad, or a random referral page.",
+      "  2. Cross-check the contract address against a second official source.",
+      "  3. Use 'node main.ts proof <snapshot.json> <address>' to get your claim",
+      "     data: index, amount and the Merkle proof.",
+      "  4. On the official site, connect a wallet you control. A genuine claim is a",
+      "     transaction you sign and pay gas for — it never needs your seed phrase",
+      "     or private key, and never needs a \"verification\" transfer.",
+      "  5. If any site asks for your seed phrase, or asks you to sign an",
+      "     unfamiliar \"claim approval\" granting unlimited token transfers, stop:",
+      "     that is a drainer.",
+      "",
+      "Reminder: this program holds no keys, signs nothing, and opens no links.",
+    ].join("\n"),
+  );
+}
+
 function main(argv: string[]): void {
   const [cmd, file, address] = argv;
   if (!cmd || cmd === "-h" || cmd === "--help" || cmd === "help") usage(0);
-  if (!["check", "proof", "root", "stats"].includes(cmd)) {
+  if (!["check", "proof", "root", "stats", "claim"].includes(cmd)) {
     console.error(`unknown command: ${cmd}`);
     usage(2);
+  }
+  if (cmd === "claim") {
+    claimHelp();
+    process.exit(0);
   }
   if (!file) {
     console.error("missing <snapshot.json>");

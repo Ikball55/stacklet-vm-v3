@@ -148,3 +148,40 @@ test("single-claim tree has an empty proof", () => {
   assert.deepEqual(getProof(tree, 0), []);
   assert.ok(verifyProof(tree.leaves[0], [], tree.root));
 });
+
+// --- CLI smoke tests ---------------------------------------------------------
+
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const MAIN = fileURLToPath(new URL("./main.ts", import.meta.url));
+const EXAMPLE = fileURLToPath(new URL("./examples/snapshot.json", import.meta.url));
+
+test("CLI: 'claim' prints claiming guidance and exits 0", () => {
+  const out = execFileSync(process.execPath, [MAIN, "claim"], { encoding: "utf8" });
+  assert.match(out, /never claims for you/i);
+  assert.match(out, /seed phrase/i);
+  assert.match(out, /opens no links/i);
+});
+
+test("CLI: 'claim' contains no URLs", () => {
+  const out = execFileSync(process.execPath, [MAIN, "claim"], { encoding: "utf8" });
+  assert.doesNotMatch(out, /https?:\/\//);
+});
+
+test("CLI: unknown command exits 2", () => {
+  assert.throws(
+    () => execFileSync(process.execPath, [MAIN, "frobnicate"], { encoding: "utf8", stdio: "pipe" }),
+    (err: any) => err.status === 2,
+  );
+});
+
+test("CLI: check reports an eligible address in the example snapshot", () => {
+  const out = execFileSync(
+    process.execPath,
+    [MAIN, "check", EXAMPLE, "0x1111111111111111111111111111111111111111"],
+    { encoding: "utf8" },
+  );
+  assert.match(out, /eligible:\s+YES/);
+  assert.match(out, /proof valid:\s+yes/);
+});
